@@ -11,6 +11,7 @@ import Sentry
 import SwiftData
 import SwiftUI
 import UserNotifications
+import GoogleSignIn
 
 final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
@@ -140,6 +141,11 @@ struct RepGoalApp: App {
 
     var body: some Scene {
         WindowGroup { ContentView()
+            .onOpenURL { url in
+                #if canImport(GoogleSignIn)
+                GIDSignIn.sharedInstance.handle(url)
+                #endif
+            }
             .onAppear {}
 
         }.modelContainer(container)

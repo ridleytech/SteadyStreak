@@ -130,28 +130,56 @@ struct SettingsView: View {
 //        }
     }
 
+//    @ViewBuilder private var accountSection: some View {
+//        Section(header: Text("Cloud")) {
+//            Button {
+//                if (settings.userUUID ?? "").isEmpty {
+//                    showingAccount = true
+//                } else {
+//                    print("start sync")
+    ////                    Task { await syncNow() }
+//                }
+//            } label: {
+//                Label("Sync to Cloud", systemImage: "icloud.and.arrow.up")
+//            }
+//            .disabled(isSyncing || (settings.userUUID ?? "").isEmpty)
+//
+//            Button {
+//                showingAccount = true
+//            } label: {
+//                Label(settings.userUUID == nil ? "Create Account" : "Manage Account", systemImage: "person.badge.key")
+//            }
+//
+//            if let last = settings.lastCloudSync {
+//                Text("Last sync: \(last.formatted(date: .abbreviated, time: .shortened))")
+//                    .font(.caption)
+//                    .foregroundStyle(.secondary)
+//            }
+//        }
+//    }
+
     @ViewBuilder private var accountSection: some View {
         Section(header: Text("Cloud")) {
             Button {
-                if (settings.userUUID ?? "").isEmpty {
+                if !CloudSyncService.isSignedIn() {
                     showingAccount = true
                 } else {
-                    print("start sync")
-//                    Task { await syncNow() }
+                    Task { await syncNow() }
                 }
             } label: {
                 Label("Sync to Cloud", systemImage: "icloud.and.arrow.up")
             }
-            .disabled(isSyncing || (settings.userUUID ?? "").isEmpty)
+            .disabled(isSyncing)
 
             Button {
                 showingAccount = true
             } label: {
-                Label(settings.userUUID == nil ? "Create Account" : "Manage Account", systemImage: "person.badge.key")
+                Label(CloudSyncService.isSignedIn() ? "Manage Account" : "Create Account",
+                      systemImage: "person.badge.key")
             }
 
-            if let last = settings.lastCloudSync {
-                Text("Last sync: \(last.formatted(date: .abbreviated, time: .shortened))")
+            if let msg = syncMessage {
+                Text(msg)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -166,7 +194,7 @@ struct SettingsView: View {
                 applySection
                 themeSection
                 archivedSection
-//                accountSection
+                accountSection
             }
             .themed(palette: palette, isDark: isDark)
             .navigationTitle("Settings")
@@ -176,9 +204,18 @@ struct SettingsView: View {
                     // If you theme Settings children, apply your theming helper:
                     .themed(palette: ThemeKit.palette(settings), isDark: ThemeKit.isDark(settings))
             }
+//            .sheet(isPresented: $showingAccount) {
+//                CreateAccountView()
+//                    .themed(palette: ThemeKit.palette(settings), isDark: ThemeKit.isDark(settings))
+//            }
             .sheet(isPresented: $showingAccount) {
-                CreateAccountView()
+                AccountView()
                     .themed(palette: ThemeKit.palette(settings), isDark: ThemeKit.isDark(settings))
+            }
+            .onAppear {
+                if let baseURL = Bundle.main.object(forInfoDictionaryKey: "APIBaseURL") as? String {
+                    CloudSyncService.configure(baseURL: URL(string: baseURL)!)
+                }
             }
         }
     }
@@ -197,24 +234,13 @@ struct SettingsView: View {
 
     @MainActor
     private func syncNow() async {
-        guard let uid = settings.userUUID, !uid.isEmpty else {
-            showingAccount = true
-            return
-        }
-
         isSyncing = true
         defer { isSyncing = false }
-
         do {
-            let payload = try CloudSyncService.makeExportPayload(context: context, userUUID: uid)
-
-            // 🔧 Replace with your real API endpoint:
-            let endpoint = "https://your-backend.example.com/api/sync"
-
-            try await CloudSyncService.postExport(payload, to: endpoint)
-            settings.lastCloudSync = Date()
-            try? context.save()
+            try await CloudSyncService.sync(context: context)
             syncMessage = "Sync complete."
+            // If you track last sync in AppSettings, update it here:
+            // settings.lastCloudSync = Date(); try? context.save()
         } catch {
             syncMessage = error.localizedDescription
         }

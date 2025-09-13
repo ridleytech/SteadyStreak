@@ -8,6 +8,10 @@
 
 /* Begin PBXBuildFile section */
 		335951902E5671E40051C4BF /* StoreKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3359518F2E5671E40051C4BF /* StoreKit.framework */; };
+		336C001D2E627A8300046665 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = 336C001C2E627A8300046665 /* GoogleSignIn */; };
+		336C001F2E627A8300046665 /* GoogleSignInSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 336C001E2E627A8300046665 /* GoogleSignInSwift */; };
+		336CFFD92E62750000046665 /* (null) in Frameworks */ = {isa = PBXBuildFile; };
+		336CFFDA2E62750000046665 /* (null) in Frameworks */ = {isa = PBXBuildFile; };
 		DA1813D758574DF8A2156D4B /* Sentry in Frameworks */ = {isa = PBXBuildFile; productRef = AC02059F53BD4E6CB72A577C /* Sentry */; };
 /* End PBXBuildFile section */
 
@@ -73,6 +77,8 @@
 			files = (
 				335951902E5671E40051C4BF /* StoreKit.framework in Frameworks */,
 				DA1813D758574DF8A2156D4B /* Sentry in Frameworks */,
+				336C001D2E627A8300046665 /* GoogleSignIn in Frameworks */,
+				336C001F2E627A8300046665 /* GoogleSignInSwift in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -80,7 +86,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				DA1813D758574DF8A2156D4B /* Sentry in Frameworks */,
+				336CFFD92E62750000046665 /* (null) in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -88,7 +94,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				DA1813D758574DF8A2156D4B /* Sentry in Frameworks */,
+				336CFFDA2E62750000046665 /* (null) in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -146,6 +152,8 @@
 			name = SteadyStreak;
 			packageProductDependencies = (
 				AC02059F53BD4E6CB72A577C /* Sentry */,
+				336C001C2E627A8300046665 /* GoogleSignIn */,
+				336C001E2E627A8300046665 /* GoogleSignInSwift */,
 			);
 			productName = SteadyStreak;
 			productReference = 3359513D2E5670E10051C4BF /* SteadyStreak.app */;
@@ -229,6 +237,10 @@
 			);
 			mainGroup = 335951342E5670E10051C4BF;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				7F821DFCFEB44D989478BE24 /* XCRemoteSwiftPackageReference "sentry-cocoa" */,
+				336C001B2E627A8200046665 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 3359513E2E5670E10051C4BF /* Products */;
 			projectDirPath = "";
@@ -237,9 +249,6 @@
 				3359513C2E5670E10051C4BF /* SteadyStreak */,
 				3359514E2E5670E40051C4BF /* SteadyStreakTests */,
 				335951582E5670E40051C4BF /* SteadyStreakUITests */,
-			);
-			packageReferences = (
-				7F821DFCFEB44D989478BE24 /* XCRemoteSwiftPackageReference "sentry-cocoa" */,
 			);
 		};
 /* End PBXProject section */
@@ -267,6 +276,24 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		CE71EE34059C4497B9F1DE15 /* Upload Debug Symbols to Sentry */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${TARGET_NAME}",
+			);
+			name = "Upload Debug Symbols to Sentry";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# This script is responsible for uploading debug symbols and source context for Sentry.\nif which sentry-cli >/dev/null; then\n  export SENTRY_ORG=ridley-technologies\n  export SENTRY_PROJECT=steadystreak-ios\n  ERROR=$(sentry-cli debug-files upload --include-sources \"$DWARF_DSYM_FOLDER_PATH\" 2>&1 >/dev/null)\n  if [ ! $? -eq 0 ]; then\n    echo \"warning: sentry-cli - $ERROR\"\n  fi\nelse\n  echo \"warning: sentry-cli not installed, download from https://github.com/getsentry/sentry-cli/releases\"\nfi\n";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		335951392E5670E10051C4BF /* Sources */ = {
@@ -433,9 +460,11 @@
 				CODE_SIGN_ENTITLEMENTS = SteadyStreak/SteadyStreak.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 7;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_ASSET_PATHS = "\"SteadyStreak/Preview Content\"";
 				DEVELOPMENT_TEAM = RR25B7NB9X;
 				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = SteadyStreak/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
@@ -456,8 +485,6 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				ENABLE_USER_SCRIPT_SANDBOXING = "NO";
 			};
 			name = Debug;
 		};
@@ -469,9 +496,11 @@
 				CODE_SIGN_ENTITLEMENTS = SteadyStreak/SteadyStreak.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 7;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_ASSET_PATHS = "\"SteadyStreak/Preview Content\"";
 				DEVELOPMENT_TEAM = RR25B7NB9X;
 				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = SteadyStreak/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
@@ -492,8 +521,6 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				ENABLE_USER_SCRIPT_SANDBOXING = "NO";
 			};
 			name = Release;
 		};
@@ -610,36 +637,15 @@
 		};
 /* End XCConfigurationList section */
 
-/* Begin PBXShellScriptBuildPhase section */
-		CE71EE34059C4497B9F1DE15 /* Upload Debug Symbols to Sentry */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${TARGET_NAME}",
-			);
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "# This script is responsible for uploading debug symbols and source context for Sentry.
-if which sentry-cli >/dev/null; then
-  export SENTRY_ORG=ridley-technologies
-  export SENTRY_PROJECT=steadystreak-ios
-  ERROR=$(sentry-cli debug-files upload --include-sources \"$DWARF_DSYM_FOLDER_PATH\" 2>&1 >/dev/null)
-  if [ ! $? -eq 0 ]; then
-    echo \"warning: sentry-cli - $ERROR\"
-  fi
-else
-  echo \"warning: sentry-cli not installed, download from https://github.com/getsentry/sentry-cli/releases\"
-fi
-";
-			name = "Upload Debug Symbols to Sentry";
-		};
-/* End PBXShellScriptBuildPhase section */
-
 /* Begin XCRemoteSwiftPackageReference section */
+		336C001B2E627A8200046665 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/google/GoogleSignIn-iOS";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 9.0.0;
+			};
+		};
 		7F821DFCFEB44D989478BE24 /* XCRemoteSwiftPackageReference "sentry-cocoa" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/getsentry/sentry-cocoa/";
@@ -651,6 +657,16 @@ fi
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		336C001C2E627A8300046665 /* GoogleSignIn */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 336C001B2E627A8200046665 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
+			productName = GoogleSignIn;
+		};
+		336C001E2E627A8300046665 /* GoogleSignInSwift */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 336C001B2E627A8200046665 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
+			productName = GoogleSignInSwift;
+		};
 		AC02059F53BD4E6CB72A577C /* Sentry */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 7F821DFCFEB44D989478BE24 /* XCRemoteSwiftPackageReference "sentry-cocoa" */;
